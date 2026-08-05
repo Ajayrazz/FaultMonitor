@@ -67,7 +67,7 @@ export async function processBoundaries(dtId: string, currentBoundaries: Boundar
     let lat = 0, lon = 0;
     const locId = boundary.boundary_pole_id || boundary.dt_id;
     const locRes = await pool.query('SELECT lat, lon FROM poles WHERE pole_id = $1 UNION SELECT lat, lon FROM transformers WHERE dt_id = $1', [locId]);
-    if (locRes.rowCount > 0) {
+    if ((locRes.rowCount ?? 0) > 0) {
       lat = locRes.rows[0].lat;
       lon = locRes.rows[0].lon;
     }
@@ -173,12 +173,12 @@ async function checkFeederFault(feederId: string) {
 
     let feederIncidentId: number;
 
-    if (existingFeederRes.rowCount === 0) {
+    if ((existingFeederRes.rowCount ?? 0) === 0) {
       // Create new feeder incident
       const feederDt = allDts[0]; // just use first DT for location
       const locRes = await pool.query('SELECT lat, lon FROM transformers WHERE dt_id = $1', [feederDt]);
-      const lat = locRes.rowCount > 0 ? locRes.rows[0].lat : 0;
-      const lon = locRes.rowCount > 0 ? locRes.rows[0].lon : 0;
+      const lat = (locRes.rowCount ?? 0) > 0 ? locRes.rows[0].lat : 0;
+      const lon = (locRes.rowCount ?? 0) > 0 ? locRes.rows[0].lon : 0;
       
       const insertRes = await pool.query(`
         INSERT INTO incidents (
@@ -218,7 +218,7 @@ async function checkFeederFault(feederId: string) {
       WHERE feeder_id = $1 AND fault_type = 'feeder' AND status IN ('detected', 'acknowledged', 'crew_assigned')
     `, [feederId]);
     
-    if (existingFeederRes.rowCount > 0) {
+    if ((existingFeederRes.rowCount ?? 0) > 0) {
       const feederIncId = existingFeederRes.rows[0].id;
       // We don't close it, Phase 7 handles closure, we just empty it.
       await pool.query('DELETE FROM incident_poles WHERE incident_id = $1', [feederIncId]);

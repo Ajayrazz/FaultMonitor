@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Complaint } from '../api/complaints';
 import { formatDistanceToNow } from 'date-fns';
-import { MessageSquare, MapPin, Phone } from 'lucide-react';
+import { MessageSquare, MapPin, Phone, CheckCircle } from 'lucide-react';
 import { updateComplaintStatus } from '../api/complaints';
 
 interface ComplaintListProps {
@@ -20,7 +20,7 @@ export const ComplaintList: React.FC<ComplaintListProps> = ({ complaints, onRefr
   };
 
   return (
-    <div className="sidebar incident-list w-full h-full">
+    <div className="sidebar complaints-panel-container">
       <div className="sidebar-header">
         <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Customer Complaints</h2>
         <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{complaints.length} total</div>
@@ -37,10 +37,10 @@ export const ComplaintList: React.FC<ComplaintListProps> = ({ complaints, onRefr
           </div>
         ) : (
           complaints.map(complaint => (
-            <div key={complaint.id} className="incident-row">
-              <div className="incident-row-header">
-                <div className="incident-title text-sm">
-                  <MessageSquare size={16} className="text-slate-400" />
+            <div key={complaint.id} className="complaint-card">
+              <div className="complaint-card-header">
+                <div className="complaint-card-title">
+                  <MessageSquare size={16} color="var(--text-secondary)" />
                   {complaint.customer_name}
                 </div>
                 <span className={`badge ${
@@ -51,8 +51,8 @@ export const ComplaintList: React.FC<ComplaintListProps> = ({ complaints, onRefr
                 </span>
               </div>
               
-              <div className="incident-meta">
-                <div className="flex items-center gap-1">
+              <div className="complaint-card-meta">
+                <div className="complaint-card-phone">
                   <Phone size={14} />
                   {complaint.phone}
                 </div>
@@ -61,16 +61,17 @@ export const ComplaintList: React.FC<ComplaintListProps> = ({ complaints, onRefr
                 </div>
               </div>
 
-              <div className="mt-1 text-sm text-slate-300 flex items-start gap-1">
-                <MapPin size={14} className="mt-0.5 shrink-0" />
-                <span className="line-clamp-2">{complaint.address_description}</span>
+              <div className="complaint-card-address">
+                <MapPin size={14} style={{ flexShrink: 0, marginTop: '2px', color: 'var(--text-secondary)' }} />
+                <span>{complaint.address_description}</span>
               </div>
 
               {complaint.status !== 'resolved' && (
                 <button 
                   onClick={() => handleResolve(complaint.id)}
-                  className="mt-2 w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded py-1.5 text-xs font-medium transition-colors"
+                  className="btn-resolve"
                 >
+                  <CheckCircle size={14} />
                   Mark Resolved
                 </button>
               )}

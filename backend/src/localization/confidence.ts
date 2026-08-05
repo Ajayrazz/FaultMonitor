@@ -51,5 +51,5 @@ async function checkScheduledOutage(dtId: string, feederId: string): Promise<boo
     LIMIT 1
   `, [dtId, feederId]);
   
-  return res.rowCount > 0;
+  return (res.rowCount ?? 0) > 0;
 }

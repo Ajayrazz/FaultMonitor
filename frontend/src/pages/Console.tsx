@@ -60,13 +60,13 @@ export const Console: React.FC = () => {
       )}
       <SimulatorPanel onSimulate={forceFetch} />
       
-      <div className="console-main flex">
-        <div className="sidebar" style={{ width: '350px', flexShrink: 0 }}>
+      <div className="console-main">
+        <div className="sidebar" style={{ gridColumn: 1, overflowY: 'auto' }}>
           <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <AlertTriangle size={16} /> Incidents
           </div>
           
-          <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             <IncidentList 
               incidents={incidents} 
               selectedId={selectedId} 
@@ -75,39 +75,25 @@ export const Console: React.FC = () => {
           </div>
         </div>
         
-        <div className="flex-1 flex relative">
+        <div style={{ gridColumn: 2, position: 'relative', width: '100%', height: '100%' }}>
           <MapView 
             poles={poles} 
             selectedIncident={selectedIncident} 
           />
+        </div>
 
-          <div style={{
-            position: 'absolute',
-            top: '50%',
-            right: selectedIncident ? '370px' : '20px',
-            transform: 'translateY(-50%)',
-            width: '320px',
-            maxHeight: '70vh',
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: 'var(--bg-secondary)',
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-            border: '1px solid var(--border-color)',
-            overflow: 'hidden',
-            zIndex: 1000,
-            transition: 'right 0.3s ease'
-          }}>
+        <div style={{ gridColumn: 3, display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflow: 'hidden' }}>
+          {selectedIncident ? (
+            <IncidentDetail 
+              incident={selectedIncident} 
+              onUpdate={forceFetch} 
+            />
+          ) : (
             <ComplaintList 
               complaints={complaints}
               onRefresh={forceFetch}
             />
-          </div>
-          
-          <IncidentDetail 
-            incident={selectedIncident} 
-            onUpdate={forceFetch} 
-          />
+          )}
         </div>
       </div>
     </div>

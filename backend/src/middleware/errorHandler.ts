@@ -10,12 +10,12 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Invalid request data',
-        details: err.errors,
+        details: err.issues,
       }
     });
   }
 
-  if (err.name === 'InvalidStateTransitionError' || (err.message && err.message.includes('Invalid status transition'))) {
+  if (err instanceof Error && (err.name === 'InvalidStateTransitionError' || err.message.includes('Invalid status transition'))) {
     return res.status(409).json({
       error: {
         code: 'ILLEGAL_STATE_TRANSITION',
@@ -24,7 +24,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
     });
   }
 
-  if (err.message && err.message.includes('not found')) {
+  if (err instanceof Error && err.message.includes('not found')) {
     return res.status(404).json({
       error: {
         code: 'NOT_FOUND',
