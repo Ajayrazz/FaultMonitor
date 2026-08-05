@@ -11,7 +11,7 @@ import { IncidentList } from '../components/IncidentList';
 import { MapView } from '../components/MapView';
 import { IncidentDetail } from '../components/IncidentDetail';
 import { ComplaintList } from '../components/ComplaintList';
-import { WifiOff, AlertTriangle, Users } from 'lucide-react';
+import { WifiOff, AlertTriangle } from 'lucide-react';
 import { fetchComplaints } from '../api/complaints';
 import type { Complaint } from '../api/complaints';
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Activity, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
+import { Play, Activity, Wrench } from 'lucide-react';
 import { triggerFault, triggerNoise, triggerRepair } from '../api/simulator';
 
 interface Props {
