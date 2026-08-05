@@ -20,50 +20,56 @@ export const ComplaintList: React.FC<ComplaintListProps> = ({ complaints, onRefr
   };
 
   return (
-    <div className="incident-list">
-      <div className="incident-list-header">
-        <h2>Customer Complaints</h2>
-        <span className="incident-count">{complaints.length} total</span>
+    <div className="sidebar incident-list w-full h-full">
+      <div className="sidebar-header">
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Customer Complaints</h2>
+        <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{complaints.length} total</div>
       </div>
       
-      <div className="incident-items">
+      <div style={{ flex: 1, overflowY: 'auto' }}>
         {complaints.length === 0 ? (
-          <div className="p-4 text-center text-slate-500">No complaints logged.</div>
+          <div className="empty-state">
+            <MessageSquare size={48} className="text-slate-500" style={{ opacity: 0.5 }} />
+            <div>
+              <h3 style={{ marginBottom: '0.5rem' }}>No Complaints</h3>
+              <p>All clear on the customer front.</p>
+            </div>
+          </div>
         ) : (
           complaints.map(complaint => (
-            <div key={complaint.id} className={`incident-card ${complaint.status === 'resolved' ? 'resolved' : ''}`}>
-              <div className="incident-card-header">
-                <div className="flex items-center gap-2">
+            <div key={complaint.id} className="incident-row">
+              <div className="incident-row-header">
+                <div className="incident-title text-sm">
                   <MessageSquare size={16} className="text-slate-400" />
-                  <span className="font-semibold">{complaint.customer_name}</span>
+                  {complaint.customer_name}
                 </div>
-                <span className={`confidence-badge ${
-                  complaint.status === 'open' ? 'confidence-high' : 
-                  complaint.status === 'investigating' ? 'confidence-medium' : 'confidence-low'
+                <span className={`badge ${
+                  complaint.status === 'open' ? 'badge-low' : 
+                  complaint.status === 'investigating' ? 'badge-medium' : 'badge-high'
                 }`}>
-                  {complaint.status.toUpperCase()}
+                  {complaint.status}
                 </span>
               </div>
               
-              <div className="incident-card-metrics mt-2">
-                <div className="metric">
-                  <Phone size={14} className="mr-1" />
+              <div className="incident-meta">
+                <div className="flex items-center gap-1">
+                  <Phone size={14} />
                   {complaint.phone}
                 </div>
-                <div className="metric">
+                <div>
                   {formatDistanceToNow(new Date(complaint.created_at))} ago
                 </div>
               </div>
 
-              <div className="mt-2 text-sm text-slate-300 flex items-start gap-1">
+              <div className="mt-1 text-sm text-slate-300 flex items-start gap-1">
                 <MapPin size={14} className="mt-0.5 shrink-0" />
-                <span>{complaint.address_description}</span>
+                <span className="line-clamp-2">{complaint.address_description}</span>
               </div>
 
               {complaint.status !== 'resolved' && (
                 <button 
                   onClick={() => handleResolve(complaint.id)}
-                  className="mt-3 w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded py-1.5 text-xs font-medium transition-colors"
+                  className="mt-2 w-full bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded py-1.5 text-xs font-medium transition-colors"
                 >
                   Mark Resolved
                 </button>

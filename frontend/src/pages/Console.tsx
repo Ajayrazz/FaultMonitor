@@ -21,7 +21,6 @@ export const Console: React.FC = () => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedIncident, setSelectedIncident] = useState<IIncidentDetail | null>(null);
   const [poles, setPoles] = useState<Array<Pole & { state?: PoleState }>>([]);
-  const [activeTab, setActiveTab] = useState<'incidents' | 'complaints'>('incidents');
 
   const loadData = useCallback(async () => {
     // 1. Fetch incidents
@@ -62,35 +61,17 @@ export const Console: React.FC = () => {
       <SimulatorPanel onSimulate={forceFetch} />
       
       <div className="console-main flex">
-        <div className="w-[320px] bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0">
-          <div className="flex border-b border-slate-800 p-2 gap-2">
-            <button 
-              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded font-medium text-sm transition-colors ${activeTab === 'incidents' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
-              onClick={() => setActiveTab('incidents')}
-            >
-              <AlertTriangle size={16} /> Incidents
-            </button>
-            <button 
-              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded font-medium text-sm transition-colors ${activeTab === 'complaints' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
-              onClick={() => setActiveTab('complaints')}
-            >
-              <Users size={16} /> Complaints
-            </button>
+        <div className="sidebar" style={{ width: '350px', flexShrink: 0 }}>
+          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <AlertTriangle size={16} /> Incidents
           </div>
           
-          <div className="flex-1 overflow-hidden">
-            {activeTab === 'incidents' ? (
-              <IncidentList 
-                incidents={incidents} 
-                selectedId={selectedId} 
-                onSelect={setSelectedId} 
-              />
-            ) : (
-              <ComplaintList 
-                complaints={complaints}
-                onRefresh={forceFetch}
-              />
-            )}
+          <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <IncidentList 
+              incidents={incidents} 
+              selectedId={selectedId} 
+              onSelect={setSelectedId} 
+            />
           </div>
         </div>
         
@@ -99,6 +80,29 @@ export const Console: React.FC = () => {
             poles={poles} 
             selectedIncident={selectedIncident} 
           />
+
+          <div style={{
+            position: 'absolute',
+            top: '50%',
+            right: selectedIncident ? '370px' : '20px',
+            transform: 'translateY(-50%)',
+            width: '320px',
+            maxHeight: '70vh',
+            display: 'flex',
+            flexDirection: 'column',
+            backgroundColor: 'var(--bg-secondary)',
+            borderRadius: '8px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+            border: '1px solid var(--border-color)',
+            overflow: 'hidden',
+            zIndex: 1000,
+            transition: 'right 0.3s ease'
+          }}>
+            <ComplaintList 
+              complaints={complaints}
+              onRefresh={forceFetch}
+            />
+          </div>
           
           <IncidentDetail 
             incident={selectedIncident} 

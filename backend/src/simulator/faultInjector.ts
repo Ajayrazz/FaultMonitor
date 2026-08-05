@@ -89,7 +89,9 @@ export async function injectFault(type: 'span' | 'dt' | 'feeder', targetId: stri
     });
   }
   
-  await sendTelemetry(events, realistic);
+  sendTelemetry(events, realistic).catch(err => {
+    console.error('Error sending telemetry in background', err);
+  });
   
   return {
     faultId: 'fault-' + Date.now(),

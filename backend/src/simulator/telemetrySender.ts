@@ -30,19 +30,21 @@ export async function sendTelemetry(events: SimulatorEvent[], realistic: boolean
     }
   }
 
-  // Send all sequentially, but simulating delays for realistic Mode
-  const promises = processedEvents.map(async (event) => {
-    if (realistic) {
-      // 15% chance to delay by up to 2 seconds
-      if (Math.random() < 0.15) {
-        const delay = Math.random() * 2000;
-        await new Promise(resolve => setTimeout(resolve, delay));
+  // Process in chunks of 5 to avoid saturating the Postgres connection pool
+  // and blocking the whole backend when repairing large incidents.
+  const chunkSize = 5;
+  for (let i = 0; i < processedEvents.length; i += chunkSize) {
+    const chunk = processedEvents.slice(i, i + chunkSize);
+    await Promise.all(chunk.map(async (event) => {
+      if (realistic) {
+        if (Math.random() < 0.15) {
+          const delay = Math.random() * 2000;
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
       }
-    }
-    await processTelemetry(event);
-  });
-
-  // Since simulator is often called in background or we just await it for tests, 
-  // we can Promise.all it. The ingestion pipeline uses transactions and row locks.
-  await Promise.all(promises);
+      await processTelemetry(event);
+    }));
+    // Yield to the event loop and pool so other API requests can squeeze in
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
 }

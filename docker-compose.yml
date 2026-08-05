@@ -34,10 +34,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: sh -c "npm run migrate up && npm run seed && npm start"
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
 
   frontend:
     build:
@@ -48,9 +44,6 @@ services:
       - VITE_API_URL=http://localhost:${BACKEND_PORT:-4000}
     depends_on:
       - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
 
 volumes:
   postgres_data:

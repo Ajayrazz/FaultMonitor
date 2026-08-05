@@ -1,5 +1,12 @@
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 import pino from 'pino';
+
+// OID 1114 is for timestamp without time zone.
+// By default, pg parses this as local system time.
+// Since our Neon DB stores all timestamps in UTC, we force it to parse as UTC by appending 'Z'.
+types.setTypeParser(1114, function(stringValue) {
+  return new Date(stringValue + 'Z');
+});
 
 export const logger = pino({
   level: process.env.LOG_LEVEL || 'info',

@@ -40,7 +40,7 @@ export async function checkDedup(deviceId: string, seq: number, event: string): 
     }
   }
 
-  if (seq <= highestSeq) {
+  if (seq <= highestSeq!) {
     return false; // Stale or duplicate
   }
 

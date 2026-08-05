@@ -7,13 +7,23 @@ const logger = pino();
 const _global = global as any;
 _global.dtMutexes = _global.dtMutexes || new Map<string, Promise<void>>();
 const dtMutexes = _global.dtMutexes;
+_global.pendingRuns = _global.pendingRuns || new Map<string, Promise<void>>();
+const pendingRuns = _global.pendingRuns;
 
 /**
  * Runs the fault localization algorithm for a single DT, or all DTs if no ID is provided.
  */
 export async function runLocalization(dtId?: string): Promise<void> {
   if (dtId) {
-    const run = async () => {
+    if (pendingRuns.has(dtId)) {
+      return pendingRuns.get(dtId);
+    }
+    
+    const promise = new Promise<void>((resolve) => {
+      setTimeout(async () => {
+        pendingRuns.delete(dtId);
+        
+        const run = async () => {
       try {
         const boundaries = await detectBoundariesForDt(dtId);
         await processBoundaries(dtId, boundaries);
@@ -23,10 +33,16 @@ export async function runLocalization(dtId?: string): Promise<void> {
       }
     };
     
-    const existingPromise = dtMutexes.get(dtId) || Promise.resolve();
-    const nextPromise = existingPromise.then(run).catch(() => {});
-    dtMutexes.set(dtId, nextPromise);
-    await nextPromise;
+        const existingPromise = dtMutexes.get(dtId) || Promise.resolve();
+        const nextPromise = existingPromise.then(run).catch(() => {});
+        dtMutexes.set(dtId, nextPromise);
+        await nextPromise;
+        resolve();
+      }, 500); // 500ms debounce
+    });
+    
+    pendingRuns.set(dtId, promise);
+    await promise;
   } else {
     // Run for all DTs
     try {

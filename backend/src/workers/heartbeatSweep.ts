@@ -26,51 +26,51 @@ export function stopHeartbeatSweep() {
 }
 
 export async function runSweep() {
-  // Find all poles that have timed out
-  const res = await pool.query(`
-    SELECT pole_id 
-    FROM pole_state 
-    WHERE energized = true 
-    AND last_seen_ts < NOW() - INTERVAL '35 minutes'
+  // Bulk update all poles that have timed out
+  const updatedRes = await pool.query(`
+    UPDATE pole_state ps
+    SET 
+      energized = false, 
+      state_confidence = 1.0,
+      reason = (CASE 
+        WHEN EXISTS (
+          SELECT 1 FROM poles child_p
+          JOIN pole_state child_ps ON child_p.pole_id = child_ps.pole_id
+          WHERE child_p.parent_pole_id = ps.pole_id
+            AND child_ps.energized = true
+            AND child_ps.last_event != 'power_lost'
+            AND child_ps.last_seen_ts >= NOW() - INTERVAL '35 minutes'
+        ) THEN 'unknown_sensor_fault'
+        ELSE 'heartbeat_timeout'
+      END)::pole_state_reason_enum
+    FROM poles p
+    WHERE ps.pole_id = p.pole_id
+      AND ps.energized = true 
+      AND ps.last_seen_ts < NOW() - INTERVAL '35 minutes'
+    RETURNING p.dt_id, p.pole_id, ps.reason;
   `);
 
-  if (res.rowCount === 0) return;
+  if (updatedRes.rowCount === 0) return;
 
-  for (const row of res.rows) {
-    const poleId = row.pole_id;
+  const dtIds = new Set<string>();
+  
+  for (const row of updatedRes.rows) {
+    dtIds.add(row.dt_id);
+    // Log sparingly to avoid flooding the console if thousands of poles timeout at once
+  }
+  
+  logger.info({ count: updatedRes.rowCount }, 'Poles transitioned to dark due to heartbeat timeout or sensor fault');
 
-    // Sensor-fault check
-    const childCheck = await pool.query(`
-      SELECT 1 
-      FROM poles p 
-      JOIN pole_state ps ON p.pole_id = ps.pole_id 
-      WHERE p.parent_pole_id = $1 AND ps.energized = true 
-      AND ps.last_event != 'power_lost'
-      AND ps.last_seen_ts >= NOW() - INTERVAL '35 minutes'
-      LIMIT 1
-    `, [poleId]);
-
-    let reason: PoleStateReason = 'heartbeat_timeout';
-    if (childCheck.rowCount && childCheck.rowCount > 0) {
-      reason = 'unknown_sensor_fault';
-    }
-
-    await pool.query(
-      `UPDATE pole_state 
-       SET energized = false, reason = $1, state_confidence = 1.0 
-       WHERE pole_id = $2 AND energized = true`, // And energized=true to prevent race conditions
-      [reason, poleId]
-    );
-
-    const dtRes = await pool.query('SELECT dt_id FROM poles WHERE pole_id = $1', [poleId]);
-    if (dtRes.rows.length > 0) {
-      import('../localization/orchestrator').then(mod => {
-        mod.runLocalization(dtRes.rows[0].dt_id).catch(err => {
-          logger.error({ err, poleId }, 'Error running localization hook');
-        });
-      });
-    }
-
-    logger.info({ poleId, reason }, 'Pole transitioned to dark due to heartbeat timeout');
+  // Run localization once per affected DT
+  if (dtIds.size > 0) {
+    import('../localization/orchestrator').then(async (mod) => {
+      for (const dtId of dtIds) {
+        try {
+          await mod.runLocalization(dtId);
+        } catch (err) {
+          logger.error({ err, dtId }, 'Error running localization hook');
+        }
+      }
+    });
   }
 }

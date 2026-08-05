@@ -52,8 +52,10 @@ export async function injectRepair(incidentId: number, realistic: boolean = true
     });
   }
   
-  // Send through the realistic pipeline
-  await sendTelemetry(events, realistic);
+  // Send through the realistic pipeline in the background so API doesn't timeout
+  sendTelemetry(events, realistic).catch(err => {
+    console.error('Error sending telemetry in background', err);
+  });
   
   return {
     repairing: true,

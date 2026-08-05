@@ -11,7 +11,7 @@ interface Props {
 
 export const IncidentList: React.FC<Props> = ({ incidents, selectedId, onSelect }) => {
   return (
-    <div className="sidebar incident-list">
+    <div className="sidebar incident-list w-full h-full">
       <div className="sidebar-header">
         <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Active Incidents</h2>
         <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{incidents.length} total</div>
