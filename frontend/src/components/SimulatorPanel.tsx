@@ -56,7 +56,7 @@ export const SimulatorPanel: React.FC<Props> = ({ onSimulate }) => {
 
   return (
     <div className="simulator-panel" style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
-      <div className="simulator-header" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: '600', marginBottom: '0.5rem', cursor: 'default' }}>
+      <div className="simulator-header" style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '0.5rem', fontWeight: '600', marginBottom: '0.5rem', cursor: 'default' }}>
         <Activity size={18} className="text-accent-blue" />
         Simulator Controls
       </div>
