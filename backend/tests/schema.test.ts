@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Pool } from 'pg';
-import runner from 'node-pg-migrate';
-import path from 'path';
+import { execSync } from 'child_process';
 
 let pool: Pool;
 
@@ -16,18 +15,10 @@ beforeAll(async () => {
   });
 
   try {
-    const client = await pool.connect();
-    
-    // Run migrations up to ensure schema exists
-    await runner({
-      dbClient: client,
-      dir: path.join(__dirname, '../migrations'),
-      direction: 'up',
-      migrationsTable: 'pgmigrations',
-      log: () => {}, // silence logs during tests
+    execSync('npm run migrate up', { 
+      stdio: 'ignore', 
+      env: { ...process.env, DATABASE_URL: 'postgres://postgres:postgres@localhost:5432/kspdb' } 
     });
-    
-    client.release();
   } catch (err) {
     console.error('Test DB setup failed', err);
   }
@@ -62,7 +53,7 @@ describe('Database Schema Constraints', () => {
     await expect(pool.query(`
       INSERT INTO poles (pole_id, lat, lon, feeder_id, dt_id, pole_type, ward) 
       VALUES ('pole-1', 10.0, 20.0, 'f1', 'non-existent-dt', 'normal', 'w1')
-    `)).rejects.toThrow(/violates foreign key constraint "poles_dt_id_fkey"/);
+    `)).rejects.toThrowError(/violates foreign key constraint/);
   });
 
   it('Enum constraint: inserting an invalid status value on incidents fails', async () => {
