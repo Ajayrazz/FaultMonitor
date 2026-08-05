@@ -6,6 +6,11 @@ import { connectWithRetry, logger } from './db/connection';
 import healthRouter from './routes/health';
 import telemetryRouter from './routes/telemetry';
 import simulatorRouter from './routes/simulator';
+import incidentsRouter from './routes/incidents';
+import polesRouter from './routes/poles';
+import scheduledOutagesRouter from './routes/scheduledOutages';
+import openapiRouter from './routes/openapi';
+import { errorHandler } from './middleware/errorHandler';
 import { startHeartbeatSweep } from './workers/heartbeatSweep';
 import { buildDtTree } from './topology/buildTree';
 
@@ -26,6 +31,10 @@ const limiter = rateLimit({
 app.use('/health', healthRouter);
 app.use('/telemetry', telemetryRouter);
 app.use('/simulator', simulatorRouter);
+app.use('/incidents', incidentsRouter);
+app.use('/poles', polesRouter);
+app.use('/scheduled-outages', scheduledOutagesRouter);
+app.use('/openapi.json', openapiRouter);
 
 // DEBUG ONLY: fetch tree topology
 app.get('/debug/topology/:dtId', async (req, res) => {
@@ -36,6 +45,9 @@ app.get('/debug/topology/:dtId', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Error handling middleware should be last
+app.use(errorHandler);
 
 const startServer = async () => {
   await connectWithRetry();
