@@ -1,54 +1,79 @@
-# KSPDB Fault Localization System (FaultMonitor)
+# KSPDB Fault Monitor
 
-This repository contains the completed KSPDB Fault Localization System, a real-time smart grid monitoring tool built for the Propel assignment.
+An autonomous, full-stack fault monitoring system for the Karnataka State Power Distribution Board (KSPDB), capable of detecting cascading failures, isolating root causes, and managing customer outage complaints securely.
 
-## Links
+## Features
 
-- **Public URL**: [Replace with deployed URL]
-- **5-Minute Demo Video**: [Replace with YouTube/Loom link]
+- **Real-Time Fault Simulation**: Generates cascading network failures simulating broken transformers and disconnected poles.
+- **Topological Analysis API**: Traces grid topology dynamically to detect root-cause transformers for individual broken poles.
+- **Autonomous Recovery Logs**: Maintains an event history and calculates Mean Time to Repair (MTTR).
+- **Secure Operator Console**: A JWT-protected dashboard for grid operators to visualize failures on a live Leaflet.js map.
+- **Customer Complaint Portal**: A public-facing web app allowing customers to submit outage reports which are triaged by the operator.
+- **AI-Powered Incident Summarization**: Generates plain-english post-mortem reports for incidents (graceful degradation without an API key).
 
-*(Note: Ensure the public URL is reachable with no login required, as per the assignment constraints. The video demonstrates fault injection, detection, localization, ticketing, repair, and auto-verification.)*
+## Tech Stack
+- **Database**: PostgreSQL (hosted on Neon)
+- **Backend**: Node.js, Express, TypeScript (deployed on Render)
+- **Frontend**: React, Vite, TypeScript, Vanilla CSS (deployed on Vercel)
+- **Libraries**: Leaflet.js (mapping), Axios, node-pg-migrate
 
-## Architecture
+## Repository Structure
 
-- **Backend**: Node.js + TypeScript + Express
-- **Frontend**: React + Vite + TypeScript
-- **Database**: PostgreSQL
-- **AI**: Gemini API for Incident Summarization
+```
+.
+├── backend/
+│   ├── src/
+│   │   ├── api/          # Express route handlers
+│   │   ├── db/           # Database connection & seed scripts
+│   │   ├── services/     # Business logic (AI summary, topology)
+│   │   ├── simulator/    # Grid fault simulation engine
+│   │   └── types/        # TypeScript interfaces
+│   └── migrations/       # SQL schema migrations
+├── frontend/
+│   ├── src/
+│   │   ├── api/          # Axios API clients
+│   │   ├── components/   # React components (Layout, Map, List)
+│   │   ├── pages/        # Views (Login, Console, Portal)
+│   │   └── index.css     # Custom UI styling (Glassmorphism)
+```
 
-## Getting Started
+## Getting Started (Local Development)
 
 ### Prerequisites
+- Node.js (v18+)
+- PostgreSQL Database (e.g. Neon)
 
-- Docker and Docker Compose installed.
+### 1. Database Setup
+Create a `.env` file in the root directory based on `.env.example`.
+Run migrations and seed the grid data:
+```bash
+cd backend
+npm install
+npm run migrate up
+npm run seed
+```
 
-### Setup (0-Configuration)
+### 2. Run Backend
+```bash
+cd backend
+npm run dev
+```
 
-1. Clone the repository:
-   ```bash
-   git clone <repo-url>
-   cd kspdb-fault-localization
-   ```
-2. Make sure you don't have conflicting services running on ports `3000`, `5173`, or `5432`.
-3. (Optional) Copy `.env.example` to `.env` to supply an `OPENAI_API_KEY` for the AI feature. The system degrades gracefully if no key is present.
-4. Start the application:
-   ```bash
-   docker compose up --build
-   ```
+### 3. Run Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-The application will spin up the database, automatically seed 5 realistic Distribution Transformers (DTs) and 109 smart poles, initialize the topology, and boot up both the API and Frontend.
+Visit `http://localhost:5173/` for the Customer Portal, and `http://localhost:5173/login` for the Operator Console.
+**Default Operator Login**: `admin` / `password123`
 
-### Verification
+## Documentation
 
-Once the containers are running and the database is initialized:
-1. Open http://localhost:5173 in your browser.
-2. You should see the "KSPDB Fault Localization Console".
-3. Use the Simulator Panel on the left to inject faults and verify the system works!
-
-## Required Documentation
-
-As per the assignment brief, please review the following files:
-- [ARCHITECTURE.md](./ARCHITECTURE.md) - Algorithm, performance, and API details.
-- [DEPLOYMENT.md](./DEPLOYMENT.md) - Hosting setup and troubleshooting.
-- [DECISIONS.md](./DECISIONS.md) - Technical trade-offs (MST topology, debounce timers).
-- [AI-WORKFLOW.md](./AI-WORKFLOW.md) - Use of AI in this project.
+The project includes 5 comprehensive Markdown documents detailing system design, architecture, decisions, and operations:
+1. `README.md` (This file) - Project overview and quick start.
+2. `ARCHITECTURE.md` - Deep dive into database schemas and network topology.
+3. `API.md` - Complete REST API contract documentation.
+4. `DECISIONS.md` - Technical trade-offs, scope cuts, and rationale.
+5. `DEPLOYMENT.md` - Production deployment plan for Render/Vercel.

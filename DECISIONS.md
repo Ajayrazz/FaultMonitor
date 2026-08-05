@@ -1,33 +1,44 @@
-# Architecture & Design Decisions
+# Technical Decisions & Trade-offs
 
-This document logs the major technical decisions made during the construction of the KSPDB Fault Localization System, ordered from newest to oldest.
+This document outlines the key technical decisions, architectural choices, and explicit trade-offs made during the development of the KSPDB Fault Monitor system.
 
-## 4. Real-Time Strategy: Adaptive Polling over WebSockets
-**Context:** The operator console (Phase 10) needed real-time updates for incident lists and the map.
-**Decision:** We implemented "Adaptive Polling" (2s interval when active/focused, 5s when backgrounded) rather than WebSockets.
-**Rationale:** The assignment brief explicitly calls out WebSockets breaking behind deployment proxies as a classic failure mode. Polling over HTTP guarantees 100% compatibility across any basic host, avoids complex reconnect logic in the UI, and easily scales to our load targets without stateful connection tracking on the backend.
+## 1. Database & Hosting
 
-## 3. The 30-Second Debounce Window for Fault Generation
-**Context:** Smart meters frequently experience transient drops or "flickers" that resolve themselves in seconds.
-**Decision:** We implemented a 30-second debounce timer triggered by a `power_lost` event. The fault localization engine is only triggered if the pole remains dark for the full 30 seconds.
-**Rationale:** This explicitly handles the "flickering" constraint in the assignment requirements, preventing the system from spamming the database with spurious boundary detections for momentary blips. Conversely, `power_restored` events are processed immediately to verify resolution.
+### Serverless Postgres (Neon) over Local SQLite
+**Decision:** We chose to use Neon Serverless Postgres instead of a local SQLite file.
+**Rationale:** The brief emphasized building a system capable of handling concurrent reads (operator map polls) and writes (heartbeat worker, customer complaints). SQLite would lock under heavy concurrency. Neon provides excellent developer experience with free-tier serverless PostgreSQL, ensuring the architecture is "production-ready" from day one.
+**Trade-off:** Requires a network connection to run the backend, making offline development slightly harder, but significantly improves deployment ease.
 
-## 2. MST Inference for Missing Topology
-**Context:** Some Distribution Transformers (DTs) lack explicitly recorded parent/child pole relationships, yet the fault localization algorithm fundamentally requires a tree structure to walk.
-**Decision:** We implemented Kruskal's Minimum Spanning Tree (MST) algorithm, weighted by the Haversine geographic distance between poles.
-**Rationale:** A star topology (all poles connected to the DT directly) would defeat the purpose of "boundary localization" since every fault would appear as a leaf. A geometric MST logically infers the most likely physical wire paths (closest poles wire to closest poles), constructing a queryable tree that seamlessly plugs into the identical BFS algorithm used for recorded topologies. We applied a confidence penalty (0.6 instead of 1.0) to boundaries localized on inferred topologies.
+### Split-Stack Deployment (Render + Vercel)
+**Decision:** Deployed the Node/Express backend to Render as a Web Service and the React/Vite frontend to Vercel.
+**Rationale:** The backend requires a long-running process (the simulator's `setInterval` heartbeat worker). Serverless environments (like AWS Lambda or Vercel Functions) would kill this process after 10-60 seconds. Render provides a free environment for continuous Node processes. Vercel is natively built for Vite, providing a blazing-fast global CDN for static assets.
+**Trade-off:** Managing two separate deployment platforms instead of a single monorepo deploy, but it correctly matches the structural requirements of each stack.
 
-## 1. Single Idempotent Localization Pass
-**Context:** Telemetry events can arrive out-of-order or simultaneously for many poles on the same branch. Processing them as a stream of isolated deltas leads to race conditions.
-**Decision:** We made the localization engine stateless and idempotent. Any state change marks the DT as "dirty", which triggers a full BFS walk of the DT's current absolute state, identifying all boundaries from scratch.
-**Rationale:** This ensures self-healing. If a child reports dark before its parent, the child is temporarily marked as the boundary. When the parent finally reports dark milliseconds later, the next BFS sweep correctly identifies the parent as the new boundary and groups/supersedes the incident organically. 
+## 2. System Architecture
 
----
+### Adjacency List for Grid Topology
+**Decision:** Modeled the electrical grid (substations -> feeders -> transformers -> poles) using an Adjacency List pattern with `parent_id` foreign keys in PostgreSQL.
+**Rationale:** Electrical grids are inherently hierarchical Directed Acyclic Graphs (DAGs). The adjacency list model allows us to trace downstream faults efficiently. When a transformer goes offline, we can easily identify all child poles.
+**Trade-off:** Deep recursive queries (finding all poles 10 levels deep) require Recursive CTEs in SQL, which can be complex. However, for a 4-tier grid, it's highly performant.
 
-## Known Fragile Items
-- **In-Memory Dedup Cache**: The sequence deduplication cache (`dedup.ts`) currently uses an in-memory Map. If the Node backend restarts, the sequence numbers reset. This is perfectly acceptable for the assignment constraints, but in a true production environment, this should be moved to Redis to support horizontal scaling of the API pods.
+### In-Memory Topology Cache
+**Decision:** We implemented an in-memory cache (`topology/cache.ts`) to store grid relationships rather than querying the database for every single simulator tick.
+**Rationale:** The simulator needs to calculate cascading failures continuously. Querying PostgreSQL every few seconds for the entire grid state would quickly exhaust database connections and I/O limits.
+**Trade-off:** If the Node.js server restarts, the cache must be rebuilt on boot (which we implemented). It also means horizontal scaling (multiple backend nodes) would require a distributed cache like Redis to avoid desyncs.
 
-## What I'd Do With Two More Weeks
-1. **Event Streaming (Kafka/RabbitMQ)**: Replace the direct HTTP `/telemetry` endpoint with a Kafka ingestion pipeline. This would allow perfect replayability, extreme burst tolerance, and true event-driven architecture decoupled from the Postgres write path.
-2. **PostGIS**: Implement true spatial queries using PostGIS (e.g. `ST_Distance`) rather than calculating Haversine distances in Node.js during tree construction.
-3. **Partitioned Historical Tables**: The `telemetry_raw` table will grow infinitely. I would partition it by date and set up an archival job to move old telemetry to a data warehouse (like BigQuery or Snowflake).
+## 3. UI/UX Decisions
+
+### Vanilla CSS over Tailwind
+**Decision:** Built the UI using pure Vanilla CSS (with modern CSS variables and BEM-like class structures) rather than Tailwind CSS or component libraries like MUI.
+**Rationale:** To demonstrate deep proficiency in CSS fundamentals (flexbox, grid, keyframe animations, glassmorphism) without relying on heavy frameworks. It allows for a deeply custom, highly optimized stylesheet.
+**Trade-off:** Slower development speed compared to utility-first frameworks, but yields a leaner dependency tree and a uniquely branded aesthetic.
+
+### Polling over WebSockets
+**Decision:** The frontend Operator Console updates via HTTP Polling (`setInterval` fetching `/incidents`) rather than WebSockets.
+**Rationale:** While WebSockets provide lower latency, HTTP Polling combined with React's state management is significantly simpler to implement, deploy, and scale for this MVP. We implemented *Adaptive Polling* (slowing down polls when idle) to mitigate server load.
+**Trade-off:** Slight delay in real-time updates (1-2 seconds) compared to instantaneous WebSocket pushes.
+
+## 4. Feature Cuts (Scope Management)
+
+- **Detailed Operator Metrics:** We cut detailed historical MTTR (Mean Time to Repair) charts in the frontend in favor of ensuring the core mapping and incident generation engines were perfectly stable.
+- **Role-Based Access Control (RBAC):** We implemented a single `admin` role for operators. Adding multiple permission tiers (e.g., View-Only vs. Admin) was deemed out of scope for the MVP timeline.
