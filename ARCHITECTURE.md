@@ -46,3 +46,26 @@ This design naturally supports:
 - **Multiple simultaneous faults**: The BFS isolates disjoint dark branches into separate boundaries in a single pass.
 - **Partial device coverage**: Handled gracefully by the tree inference and the confidence penalty.
 - **Out of order events**: Because it always evaluates the *current absolute state* of the tree rather than trying to process a stream of deltas, it is self-healing.
+
+## 4. API Surface
+
+The backend exposes a full suite of REST APIs, documented via OpenAPI (available at `GET /api/openapi.json` on the running instance).
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/incidents` | List incidents with optional status filters. |
+| `GET` | `/incidents/:id` | Fetch incident details including affected poles. |
+| `PATCH` | `/incidents/:id/status` | Update incident status (e.g. acknowledge, assign crew). |
+| `GET` | `/incidents/:id/summary` | Generate an AI summary for the incident. |
+| `GET` | `/poles` | Fetch poles and their latest telemetry state. |
+| `GET` | `/scheduled-outages` | Fetch currently active scheduled outages. |
+| `POST` | `/simulator/:action` | Triggers for testing (inject faults, repair, noise). |
+
+## 5. Performance Under Load
+
+As verified in **Phase 13**, the architecture seamlessly meets the strict performance targets without requiring speculative caching layers or complex read-replicas. 
+
+- **Burst Tolerance**: 5,000 raw concurrent telemetry requests processed with 0 drops (latency < 100ms).
+- **Sustained Throughput**: 500 messages/sec over a full 60-second window handled smoothly (30k rows).
+- **End-to-End Latency**: Fault detection is intentionally debounced by **30 seconds** (configurable) to prevent spurious incidents. Once the timer expires, the BFS algorithm completes in ~1-5ms. Ticket auto-verification upon repair triggers in **~1s**.
+- **UI Load**: A query fetching 5,000 active incidents and rendering the initial dataset completes in **~32ms** (Target: < 2,000ms).

@@ -90,6 +90,8 @@ export interface Incident {
   closed_at: Date | null;
   superseded_by_incident_id: number | null;
   boundary_candidate_pole_id: string | null;
+  cached_summary?: string | null;
+  cached_summary_source?: string | null;
 }
 
 export interface IncidentPole {

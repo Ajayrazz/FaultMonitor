@@ -1,5 +1,5 @@
 import React from 'react';
-import { Incident } from '../types/schema';
+import type { Incident } from '../types/schema';
 import { ConfidenceBadge } from './ConfidenceBadge';
 import { formatDistanceToNow } from 'date-fns';
 import { AlertCircle, Zap, ShieldAlert, ZapOff } from 'lucide-react';

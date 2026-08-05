@@ -41,7 +41,7 @@ export async function runVerificationCheck(dtId?: string): Promise<void> {
       );
       
       logger.info({ incidentId: row.id }, 'Incident auto-verified and closed via telemetry');
-    } catch (err: any) {
+    } catch (err: unknown) {
       logger.error({ incidentId: row.id, err }, 'Failed to auto-verify incident');
     }
   }

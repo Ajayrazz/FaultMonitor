@@ -21,7 +21,7 @@ router.post('/fault', async (req: Request, res: Response) => {
     
     const result = await injectFault(type, targetId, isRealistic);
     return res.status(202).json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     logger.error({ err }, 'Error in POST /simulator/fault');
     if (err.message && err.message.includes('not found')) {
       return res.status(404).json({ error: err.message });
@@ -43,7 +43,7 @@ router.post('/noise', async (req: Request, res: Response) => {
     
     const result = await injectNoise(type, targetId);
     return res.status(202).json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     logger.error({ err }, 'Error in POST /simulator/noise');
     if (err.message && err.message.includes('not found')) {
       return res.status(404).json({ error: err.message });
@@ -68,7 +68,7 @@ router.post('/repair', async (req: Request, res: Response) => {
     }
     
     return res.status(202).json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     logger.error({ err }, 'Error in POST /simulator/repair');
     return res.status(500).json({ error: 'Internal server error' });
   }

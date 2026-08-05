@@ -1,4 +1,5 @@
 import { logger } from './connection';
+import bcrypt from 'bcrypt';
 import pool from './connection';
 import { generateNetwork } from '../seed/generateNetwork';
 import { Feeder, Transformer, Pole, PoleState } from './schema-types';
@@ -118,7 +119,14 @@ const runSeed = async () => {
     logger.info('Inserting pole states...');
     await bulkInsertPoleStates(network.poleStates);
     
-    logger.info('Seeding completed successfully.');
+    logger.info('Inserting operators...');
+  const hash = await bcrypt.hash('password123', 10);
+  await pool.query(
+    'INSERT INTO operators (username, password_hash) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+    ['admin', hash]
+  );
+
+  logger.info('Seeding completed successfully.');
     process.exit(0);
   } catch (error) {
     logger.error({ err: error }, 'Error during database seeding');

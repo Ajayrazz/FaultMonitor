@@ -191,7 +191,7 @@ async function checkFeederFault(feederId: string) {
     }
 
     // Absorb the DT faults
-    let totalPoles = 0;
+    const totalPoles = 0;
     const allPoleIds = new Set<string>();
     
     for (const dtFault of dtFaults) {

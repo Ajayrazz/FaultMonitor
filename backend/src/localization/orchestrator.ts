@@ -18,7 +18,7 @@ export async function runLocalization(dtId?: string): Promise<void> {
         const boundaries = await detectBoundariesForDt(dtId);
         await processBoundaries(dtId, boundaries);
         await runVerificationCheck(dtId);
-      } catch (err: any) {
+      } catch (err: unknown) {
         logger.error(`Localization failed for DT ${dtId}: ${err.message}`);
       }
     };
@@ -37,7 +37,7 @@ export async function runLocalization(dtId?: string): Promise<void> {
       }
       await runVerificationCheck(); // run globally after all are processed
       logger.info(`Localization sweep completed for ${res.rowCount} DTs`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       logger.error(`Localization sweep failed: ${err.message}`);
     }
   }

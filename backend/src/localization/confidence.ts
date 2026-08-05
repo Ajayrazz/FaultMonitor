@@ -1,6 +1,5 @@
 import pool from '../db/connection';
 import { Boundary } from './types';
-import { TopologyBasis } from '../db/schema-types';
 
 export async function calculateConfidence(boundary: Boundary): Promise<number> {
   // 1. Topology Basis

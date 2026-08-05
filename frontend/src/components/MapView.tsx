@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Pole, PoleState } from '../types/schema';
-import { IncidentDetail } from '../types/api';
+import type { Pole, PoleState } from '../types/schema';
+import type { IncidentDetail } from '../types/api';
 
 interface Props {
   poles: Array<Pole & { state?: PoleState }>;

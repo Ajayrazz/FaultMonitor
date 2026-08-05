@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { Incident } from '../types/schema';
-import { IncidentDetail, PatchIncidentStatusRequest } from '../types/api';
+import type { Incident } from '../types/schema';
+import type { IncidentDetail, PatchIncidentStatusRequest } from '../types/api';
 
 const API_BASE = 'http://localhost:4000';
 

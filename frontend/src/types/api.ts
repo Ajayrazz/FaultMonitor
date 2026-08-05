@@ -1,4 +1,4 @@
-import { Incident, IncidentStatus, Pole, PoleState, TicketEvent } from './schema';
+import type { Incident, IncidentStatus, Pole, PoleState, TicketEvent } from './schema';
 
 export interface IncidentDetail extends Incident {
   poles: Array<Pole & { state: PoleState }>;

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Pole, PoleState } from '../types/schema';
+import type { Pole, PoleState } from '../types/schema';
 
 const API_BASE = 'http://localhost:4000';
 

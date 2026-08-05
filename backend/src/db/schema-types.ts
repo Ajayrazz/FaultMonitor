@@ -90,6 +90,8 @@ export interface Incident {
   closed_at: Date | null;
   superseded_by_incident_id: number | null;
   boundary_candidate_pole_id: string | null;
+  cached_summary?: string | null;
+  cached_summary_source?: string | null;
 }
 
 export interface IncidentPole {
@@ -100,8 +102,26 @@ export interface IncidentPole {
 export interface TicketEvent {
   id: number;
   incident_id: number;
-  event_type: string;
-  actor: string;
+  event_type: string; // e.g. status_change, auto_verified
+  actor: string; // e.g. system, user
   ts: Date;
-  note: string | null;
+  note?: string | null;
+}
+
+export type ComplaintStatus = 'open' | 'investigating' | 'resolved';
+
+export interface Complaint {
+  id: number;
+  customer_name: string;
+  phone: string;
+  address_description: string;
+  status: ComplaintStatus;
+  created_at: Date;
+}
+
+export interface Operator {
+  id: number;
+  username: string;
+  password_hash: string;
+  created_at: Date;
 }

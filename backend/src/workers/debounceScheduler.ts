@@ -37,7 +37,7 @@ export function clearAllDebounces() {
 
 export async function triggerAllDebounces() {
   const promises = [];
-  for (const [poleId, info] of timers.entries()) {
+  for (const info of timers.values()) {
     clearTimeout(info.timer);
     promises.push(info.executeFn());
   }

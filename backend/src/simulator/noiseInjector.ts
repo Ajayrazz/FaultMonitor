@@ -1,6 +1,5 @@
 import pool from '../db/connection';
 import { runSweep } from '../workers/heartbeatSweep';
-import { runLocalization } from '../localization/orchestrator';
 
 export async function injectNoise(type: 'dead_sensor' | 'scheduled_outage', targetId: string) {
   if (type === 'dead_sensor') {

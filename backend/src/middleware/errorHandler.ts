@@ -4,7 +4,7 @@ import pino from 'pino';
 
 const logger = pino();
 
-export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
+export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction) {
   if (err instanceof ZodError) {
     return res.status(400).json({
       error: {

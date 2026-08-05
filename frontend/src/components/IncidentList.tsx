@@ -1,5 +1,5 @@
 import React from 'react';
-import { Incident } from '../types/schema';
+import type { Incident } from '../types/schema';
 import { IncidentRow } from './IncidentRow';
 import { ShieldCheck } from 'lucide-react';
 

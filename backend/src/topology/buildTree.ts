@@ -90,8 +90,8 @@ export async function buildDtTree(dtId: string, forceRebuild = false): Promise<D
   if (isRecorded) {
     try {
       root = buildRecordedTree(dtId, poles);
-    } catch (err: any) {
-      logger.warn(`DT ${dtId} recorded topology validation failed: ${err.message}. Falling back to inference.`);
+    } catch (err: unknown) {
+      logger.warn(`DT ${dtId} recorded topology validation failed: ${(err as Error).message}. Falling back to inference.`);
       root = buildMst(dt, poles);
     }
   } else {

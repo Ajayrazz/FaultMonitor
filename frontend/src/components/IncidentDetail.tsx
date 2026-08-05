@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { IncidentDetail as IIncidentDetail } from '../types/api';
+import type { IncidentDetail as IIncidentDetail } from '../types/api';
 import { format } from 'date-fns';
 import { AlertTriangle, CheckCircle, Clock, Truck, FileText } from 'lucide-react';
 import { updateIncidentStatus } from '../api/incidents';
+import { IncidentSummary } from './IncidentSummary';
 
 interface Props {
   incident: IIncidentDetail | null;
@@ -51,6 +52,8 @@ export const IncidentDetail: React.FC<Props> = ({ incident, onUpdate }) => {
       </div>
 
       <div className="detail-content">
+        <IncidentSummary incidentId={incident.id} />
+
         {incident.verification_mismatch && (
           <div className="mismatch-banner">
             <AlertTriangle size={24} />

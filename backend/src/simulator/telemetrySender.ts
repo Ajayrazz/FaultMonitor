@@ -1,5 +1,4 @@
 import { processTelemetry } from '../services/ingest';
-import { TelemetryRaw } from '../db/schema-types';
 
 export interface SimulatorEvent {
   device_id: string;

@@ -4,8 +4,7 @@ export type PollingStatus = 'connected' | 'reconnecting' | 'error';
 
 export function useAdaptivePolling(
   callback: () => Promise<void>,
-  baseIntervalMs: number = 3000,
-  activeIntervalMs: number = 2000
+  intervalMs: number = 3000
 ) {
   const [status, setStatus] = useState<PollingStatus>('connected');
   const savedCallback = useRef(callback);
@@ -19,10 +18,10 @@ export function useAdaptivePolling(
   useEffect(() => {
     let timeoutId: number | null = null;
     let isMounted = true;
-    let currentBackoff = baseIntervalMs;
+    let currentBackoff = intervalMs;
     let fetching = false;
 
-    const poll = async (immediate = false) => {
+    const poll = async () => {
       if (!isMounted) return;
       
       // Clear any pending timeouts if we were triggered manually
@@ -37,9 +36,9 @@ export function useAdaptivePolling(
           await savedCallback.current();
           if (isMounted) {
             setStatus('connected');
-            currentBackoff = activeIntervalMs; // Reset to active interval on success
+            currentBackoff = intervalMs; // Reset to normal interval on success
           }
-        } catch (err) {
+        } catch {
           if (isMounted) {
             setStatus('reconnecting');
             // Exponential backoff, max out at 30 seconds
@@ -50,20 +49,20 @@ export function useAdaptivePolling(
         }
       }
 
-      if (isMounted && !immediate) {
+      if (isMounted) {
         timeoutId = window.setTimeout(() => poll(), currentBackoff);
       }
     };
 
     triggerRef.current = () => {
-      if (!fetching) poll(true);
+      if (!fetching) poll();
     };
 
     poll();
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && !fetching) {
-        poll(true);
+        poll();
       }
     };
 
@@ -74,7 +73,7 @@ export function useAdaptivePolling(
       if (timeoutId) clearTimeout(timeoutId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [baseIntervalMs, activeIntervalMs]);
+  }, [intervalMs]);
 
   const forceFetch = useCallback(() => {
     if (triggerRef.current) triggerRef.current();
