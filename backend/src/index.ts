@@ -29,6 +29,7 @@ app.use(pinoHttp({ logger }));
 // Auth and Public routes
 app.use('/auth', authRouter);
 app.use('/health', healthRouter);
+app.get('/', (req, res) => res.send('Backend is running!'));
 app.use('/', aiSummaryRouter);
 app.use('/telemetry', telemetryRouter); // Devices need to hit this without operator auth
 app.use('/complaints', complaintsRouter); // POST is public, GET/PATCH is protected
