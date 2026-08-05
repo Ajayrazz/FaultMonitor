@@ -33,6 +33,7 @@ export interface Pole {
   device_id: string | null;
   current_device_id: string | null;
   topology_source: TopologySource;
+  fw_version: string | null;
 }
 
 export interface TelemetryRaw {

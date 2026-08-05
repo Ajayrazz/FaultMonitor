@@ -45,6 +45,8 @@ export async function runSweep() {
       FROM poles p 
       JOIN pole_state ps ON p.pole_id = ps.pole_id 
       WHERE p.parent_pole_id = $1 AND ps.energized = true 
+      AND ps.last_event != 'power_lost'
+      AND ps.last_seen_ts >= NOW() - INTERVAL '35 minutes'
       LIMIT 1
     `, [poleId]);
 

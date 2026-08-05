@@ -90,6 +90,10 @@ export function generateNetwork(seed: number) {
         
         const hasDevice = rng.chance(0.91);
         const deviceId = hasDevice ? `KSPDB-SD${feeder.feeder_id}-${dtId}-${currentPoleIndex}` : null;
+        let fwVersion: string | null = null;
+        if (hasDevice) {
+          fwVersion = rng.chance(0.08) ? '1.2.0' : '1.3.0';
+        }
         
         const hasPincode = rng.chance(0.97);
         const pincode = hasPincode ? '560001' : null;
@@ -107,7 +111,8 @@ export function generateNetwork(seed: number) {
           pincode,
           device_id: deviceId,
           current_device_id: deviceId,
-          topology_source: topologySource
+          topology_source: topologySource,
+          fw_version: fwVersion
         };
         
         const state: PoleState = {

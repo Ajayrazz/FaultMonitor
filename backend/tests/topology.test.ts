@@ -111,8 +111,7 @@ describe('Network Topology Engine', () => {
     // Should fallback to inferred
     expect(tree.root.topology_source).toBe('inferred');
     
-    // Restore parent
-    await pool.query('UPDATE poles SET parent_pole_id = NULL WHERE pole_id = $2', [parent]); // simplified restore, doesn't matter much
+    await pool.query('UPDATE poles SET parent_pole_id = NULL WHERE pole_id = $1', [child]); // simplified restore, doesn't matter much
   });
 
   it('Inferred-topology DT: creates a valid tree', async () => {

@@ -51,14 +51,15 @@ async function bulkInsertPoles(poles: Pole[]) {
       values.push(
         p.pole_id, p.lat, p.lon, p.feeder_id, p.dt_id, 
         p.seq_on_line, p.parent_pole_id, p.pole_type, p.ward, 
-        p.pincode, p.device_id, p.current_device_id, p.topology_source
+        p.pincode, p.device_id, p.current_device_id, p.topology_source,
+        p.fw_version
       );
-      const base = idx * 13;
-      return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13})`;
+      const base = idx * 14;
+      return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13}, $${base + 14})`;
     });
     
     await pool.query(
-      `INSERT INTO poles (pole_id, lat, lon, feeder_id, dt_id, seq_on_line, parent_pole_id, pole_type, ward, pincode, device_id, current_device_id, topology_source) 
+      `INSERT INTO poles (pole_id, lat, lon, feeder_id, dt_id, seq_on_line, parent_pole_id, pole_type, ward, pincode, device_id, current_device_id, topology_source, fw_version) 
        VALUES ${placeholders.join(', ')}`,
       values
     );

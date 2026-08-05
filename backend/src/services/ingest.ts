@@ -42,10 +42,12 @@ export async function processTelemetry(payload: Omit<TelemetryRaw, 'id' | 'recei
 
   // 4. Handoff to State Engine (only if pole exists)
   if (poleCheck.rowCount && poleCheck.rowCount > 0) {
-    // Process state transitions asynchronously (we await it here so if there's a test it blocks, 
-    // but in express handler we won't wait for this to finish before returning 202)
-    processStateTransition(pole_id, event, receivedTs).catch(err => {
+    // In test mode we can await it to avoid flaky tests, or we just always await it.
+    // It's fast enough to await.
+    try {
+      await processStateTransition(pole_id, event, receivedTs);
+    } catch (err) {
       logger.error({ err, pole_id }, 'Error processing state transition');
-    });
+    }
   }
 }
