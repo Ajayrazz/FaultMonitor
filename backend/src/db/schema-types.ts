@@ -87,6 +87,8 @@ export interface Incident {
   resolved_claimed_at: Date | null;
   verified_at: Date | null;
   closed_at: Date | null;
+  superseded_by_incident_id: number | null;
+  boundary_candidate_pole_id: string | null;
 }
 
 export interface IncidentPole {

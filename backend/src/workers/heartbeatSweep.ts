@@ -60,6 +60,15 @@ export async function runSweep() {
       [reason, poleId]
     );
 
+    const dtRes = await pool.query('SELECT dt_id FROM poles WHERE pole_id = $1', [poleId]);
+    if (dtRes.rows.length > 0) {
+      import('../localization/orchestrator').then(mod => {
+        mod.runLocalization(dtRes.rows[0].dt_id).catch(err => {
+          logger.error({ err, poleId }, 'Error running localization hook');
+        });
+      });
+    }
+
     logger.info({ poleId, reason }, 'Pole transitioned to dark due to heartbeat timeout');
   }
 }

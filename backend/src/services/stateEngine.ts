@@ -24,6 +24,16 @@ export async function processStateTransition(
       [poleId]
     );
     logger.info({ poleId, event }, 'Pole energized immediately');
+    
+    // Localization hook
+    const { rows } = await pool.query('SELECT dt_id FROM poles WHERE pole_id = $1', [poleId]);
+    if (rows.length > 0) {
+      import('../localization/orchestrator').then(mod => {
+        mod.runLocalization(rows[0].dt_id).catch(err => {
+          logger.error({ err, poleId }, 'Error running localization hook');
+        });
+      });
+    }
   } else if (event === 'power_lost') {
     // Provisional dark: debounce for 30s
     scheduleDebounce(poleId, 30000, async () => {
@@ -47,6 +57,16 @@ export async function processStateTransition(
          WHERE pole_id = $2`,
         [reason, poleId]
       );
+      
+      const { rows } = await pool.query('SELECT dt_id FROM poles WHERE pole_id = $1', [poleId]);
+      if (rows.length > 0) {
+        import('../localization/orchestrator').then(mod => {
+          mod.runLocalization(rows[0].dt_id).catch(err => {
+            logger.error({ err, poleId }, 'Error running localization hook');
+          });
+        });
+      }
+
       logger.info({ poleId, reason }, 'Pole transitioned to dark after debounce');
     });
     logger.info({ poleId }, 'Pole power_lost received, debounce scheduled');
