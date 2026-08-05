@@ -8,7 +8,7 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "lint": "eslint 'src/**/*.{js,ts}'",
-    "test": "vitest run",
+    "test": "vitest run --no-threads",
     "migrate": "node-pg-migrate",
     "seed": "ts-node src/db/seed.ts"
   },

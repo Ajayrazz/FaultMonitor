@@ -126,7 +126,7 @@ describe('Telemetry Ingestion Pipeline', () => {
     await processTelemetry(payload150);
     await processTelemetry(payloadBoot);
 
-    const res = await pool.query('SELECT seq FROM telemetry_raw WHERE device_id = $1 ORDER BY received_ts ASC', ['dev-1']);
+    const res = await pool.query('SELECT seq FROM telemetry_raw WHERE device_id = $1 ORDER BY id ASC', ['dev-1']);
     expect(res.rowCount).toBe(2);
     expect(res.rows[1].seq).toBe(0);
   });
